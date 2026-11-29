@@ -25,6 +25,10 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
     // Define the Pollen Pusher
     private PollenPusher pusher = new PollenPusher();
 
+    // Pollen Pusher states when the button is being held and when it is being release
+    private static final double INACTIVE_PUSHER_STATE = 0.0;
+    private static final double ACTIVE_PUSHER_STATE = 1.0;
+
     public void runOpMode() {
         // Map the Motors to there respective Hardware 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_motor");
@@ -50,6 +54,11 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
         // Get Main Hub from All Hubs;
         List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
         LynxModule controlHub = allHubs.get(0);
+
+        // Get the control 'parent' hub from All Hubs
+        for (LynxModule hub : allHubs){
+            if (hub.isParent()) controlHub = hub;
+        }
 
         // Update Telemetry With Intialization Status
         telemetry.addData("Status: ", "Intialized And Awating Game Start");
@@ -88,8 +97,8 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
                 // Set Motor Speed Based off Strafe Values for Fron Pivot Mode
                 frontLeftPower = 0;
                 frontRightPower = 0;
-                backLeftPower = -turn;
-                backRightPower = turn;
+                backLeftPower = turn;
+                backRightPower = -turn;
             } else if (BackPivotMode) {
                 // Set Movment Mode for Telemetry
                 movementMode = "Back Pivot";
@@ -139,9 +148,9 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
 
             // Pollen Pusher Activation
             if (PusherPressed){
-                pusher.setPusherServo(1.0); // When holding the button  (0.0 -> 1.0)
+                pusher.setPusherServo(ACTIVE_PUSHER_STATE); // When holding the button  (0.0 -> 1.0)
             } else {
-                pusher.setPusherServo(0.0); // When not holding the button
+                pusher.setPusherServo(INACTIVE_PUSHER_STATE); // When not holding the button
             }
 
 
@@ -160,6 +169,7 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
             telemetry.addData("Input  - ", "Drive: (%.2f), Turn: (%.2f), Strafe: (%.2f)", drive, turn, strafe);
             telemetry.addData("Movement Mode: ", movementMode);
             telemetry.addData("Motors - ", "Front Left: (%.2f), Front Right: (%.2f), Back Left: (%.2f), Back Right: (%.2f)", frontLeftPower, frontRightPower, backLeftPower, backRightPower );
+            telemetry.addData("Hub Temp", "%.1f °C (Overheat: %s)", temp, Overheat);
             telemetry.update();
         }
         // When OpMode Deactive Park Motors
