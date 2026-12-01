@@ -26,8 +26,8 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
     private PollenPusher pusher = new PollenPusher();
 
     // Pollen Pusher states when the button is being held and when it is being release
-    private static final double INACTIVE_PUSHER_STATE = 0.0;
-    private static final double ACTIVE_PUSHER_STATE = 1.0;
+    private static final double INACTIVE_PUSHER_STATE = 0;
+    private static final double ACTIVE_PUSHER_STATE = 0.3;
 
     public void runOpMode() {
         // Map the Motors to there respective Hardware 
@@ -79,45 +79,22 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
             double backRightPower;
 
             // Take Joystick Input and Map to a Variable
-            double drive = -gamepad1.left_stick_y;
-            double turn = gamepad1.right_stick_x;
-            double strafe = gamepad1.left_stick_x;
+            double turn = gamepad1.left_stick_y;
+            double drive = gamepad1.left_stick_x;
+            double strafe = gamepad1.right_stick_x;
 
-            // Take Button Input For Precision mode & Axel Pivot Mode & Pollen Pusher
+            // Take Button Input For Precision mode & Pollen Pusher
             boolean PrecisionMode = gamepad1.left_bumper;
-            boolean FrontPivotMode = gamepad1.cross;
-            boolean BackPivotMode = gamepad1.triangle;
             boolean PusherPressed = gamepad1.right_bumper;   // Activates Pollen Pusher
 
-            // Check Weather to FrontPivot, BackPivot or to do regular Movement
-            if (FrontPivotMode) {
-                // Set Movment Mode for Telemetry
-                movementMode = "Front Pivot";
+            // Set Movment Mode for Telemetry
+            movementMode = "Normal";
 
-                // Set Motor Speed Based off Strafe Values for Fron Pivot Mode
-                frontLeftPower = 0;
-                frontRightPower = 0;
-                backLeftPower = turn;
-                backRightPower = -turn;
-            } else if (BackPivotMode) {
-                // Set Movment Mode for Telemetry
-                movementMode = "Back Pivot";
-
-                // Set Motor Speed Based off Strafe Values for Fron Back Mode
-                frontLeftPower = turn;
-                frontRightPower = -turn;
-                backLeftPower = 0;
-                backRightPower = 0;
-            } else {
-                // Set Movment Mode for Telemetry
-                movementMode = "Normal";
-
-                // Calculate Motor Power Based Of Joystick input 
-                frontLeftPower = drive + strafe + turn;
-                frontRightPower = drive - strafe - turn;
-                backLeftPower = drive - strafe + turn;
-                backRightPower = drive + strafe - turn;
-            }
+            // Calculate Motor Power Based Of Joystick input
+            frontLeftPower = drive + strafe + turn;
+            frontRightPower = drive - strafe - turn;
+            backLeftPower = drive - strafe + turn;
+            backRightPower = drive + strafe - turn;
 
             // Normalise Motor Power across the Drivetrain to maintain Intended Direction
             max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
@@ -132,12 +109,15 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
                 backRightPower /= max;
             }
 
-            // 40% Motor Power For Precision Control Mode
+            // 20% Motor Power For Precision Control Mode
             if (PrecisionMode) {
-                frontLeftPower *= 0.40;
-                frontRightPower *= 0.40;
-                backLeftPower *= 0.40;
-                backRightPower *= 0.40;
+                frontLeftPower *= 0.20;
+                frontRightPower *= 0.20;
+                backLeftPower *= 0.20;
+                backRightPower *= 0.20;
+                movementMode = "Precise";
+            } else {
+                movementMode = "Normal";
             }
 
             // Set Motor Power
@@ -164,8 +144,7 @@ public class MecanumDrivetrainTeleop extends LinearOpMode {
             }
 
             // Update Telementry
-            telemetry.addData("Status: ", "Running");
-            telemetry.addData("Runtime: ", runtime.toString());
+            telemetry.addData("Status: ", "Running TeleOp");
             telemetry.addData("Input  - ", "Drive: (%.2f), Turn: (%.2f), Strafe: (%.2f)", drive, turn, strafe);
             telemetry.addData("Movement Mode: ", movementMode);
             telemetry.addData("Motors - ", "Front Left: (%.2f), Front Right: (%.2f), Back Left: (%.2f), Back Right: (%.2f)", frontLeftPower, frontRightPower, backLeftPower, backRightPower );

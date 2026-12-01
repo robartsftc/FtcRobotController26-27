@@ -57,6 +57,7 @@ public class MecanumDrivetrainAutonomous extends OpMode {
 
     public void drive(double forward, double strafe, double rotate){
 
+        forward = -forward;
         //Declare the power equations
         double frontLeftPower = forward + strafe + rotate;
         double backLeftPower = forward - strafe + rotate;
